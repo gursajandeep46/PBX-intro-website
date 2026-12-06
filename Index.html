@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PBX Design Studio</title>
+<style>
+:root{--bg:#0b0d14;--fg:#eef0f8;--mut:#9aa0b8;--card:#141826;--bd:#252b42;--acc:#7c5cff;--star:#ffc233;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5f6fb;--fg:#12142a;--mut:#5b617c;--card:#fff;--bd:#dde0ee}}
+:root[data-theme="dark"]{--bg:#0b0d14;--fg:#eef0f8}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}
+.hero{position:relative;height:72vh;min-height:420px;overflow:hidden;
+background:radial-gradient(ellipse at 50% 40%,rgba(124,92,255,.28),transparent 65%)}
+#c{position:absolute;inset:0;width:100%;height:100%}
+.hero .txt{position:absolute;left:0;right:0;bottom:22px;text-align:center;padding:0 20px;pointer-events:none}
+h1{margin:0;font-size:clamp(1.6rem,5vw,2.6rem)}
+.hero p{margin:6px 0 0;color:var(--mut)}
+.fallback{display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:7rem;font-weight:900;letter-spacing:.05em;color:var(--acc)}
+section{max-width:1000px;margin:0 auto;padding:44px 20px}
+.sum{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.big{font-size:2.6rem;font-weight:800}
+.stars{--p:100%;display:inline-block;font-size:1.15rem;letter-spacing:2px;
+background:linear-gradient(90deg,var(--star) var(--p),var(--bd) var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
+.note{font-size:.8rem;color:var(--mut);margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;transition:transform .25s,border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:var(--acc)}
+.card p{margin:10px 0 14px}
+.who{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:.85rem}
+.av{width:34px;height:34px;border-radius:50%;background:var(--bd)}
+.hid{height:10px;width:90px;border-radius:5px;background:var(--bd)}
+footer{text-align:center;color:var(--mut);font-size:.8rem;padding:30px 20px 40px}
+</style>
+</head>
+<body>
+<div class="hero">
+  <canvas id="c"></canvas>
+  <div class="fallback" id="fb">PBX</div>
+  <div class="txt"><h1>PBX Design Studio</h1><p>Crafting websites people love to use</p></div>
+</div>
+
+<section>
+  <div class="sum"><span class="big">4.8</span><span class="stars" style="--p:96%">★★★★★</span><span style="color:var(--mut)">Based on client feedback</span></div>
+  <p class="note">Sample reviews: placeholder text for layout. Replace with real, verified client feedback before launch.</p>
+  <div class="grid" id="grid"></div>
+</section>
+<footer>© PBX Design Studio</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const reviews=[
+ [5,"The PBX designers delivered a site that’s fast, clean and genuinely beautiful. Thank you, and goodbye old website!"],
+ [5,"Incredible attention to detail. Our new site quality is far beyond what we expected."],
+ [4.5,"Smooth process and a polished result. The design team really understood our brand."],
+ [5,"Best web design experience we’ve had. Pixel-perfect and lightning quick. Farewell to our clunky old pages!"],
+ [4.5,"Professional, creative and responsive. The site looks amazing on every device."],
+ [5,"PBX designers turned a vague idea into a stunning website. Highly recommended."]
+];
+const g=document.getElementById('grid');
+reviews.forEach(([s,t])=>{
+ const d=document.createElement('div');d.className='card';
+ d.innerHTML='<span class="stars" style="--p:'+(s/5*100)+'%">★★★★★</span> <b>'+s.toFixed(1)+'</b><p>'+t+'</p><div class="who"><div class="av"></div><div><div class="hid"></div><div style="margin-top:4px">Verified client (name hidden)</div></div></div>';
+ g.appendChild(d);
+});
+
+try{
+const cv=document.getElementById('c');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(40,1,.1,100);cam.position.set(0,0,16);
+S.add(new THREE.AmbientLight(0xffffff,.55));
+const l1=new THREE.PointLight(0x9a7cff,1.4,60);l1.position.set(8,8,10);S.add(l1);
+const l2=new THREE.PointLight(0x38d9ff,1.1,60);l2.position.set(-9,-4,8);S.add(l2);
+const mat=new THREE.MeshStandardMaterial({color:0x8a6bff,metalness:.65,roughness:.25});
+const ex={depth:.9,bevelEnabled:true,bevelSize:.07,bevelThickness:.07,curveSegments:24};
+const T=.6,H=3;
+function box(x,y,w,h){const s=new THREE.Shape();s.moveTo(x,y);s.lineTo(x+w,y);s.lineTo(x+w,y+h);s.lineTo(x,y+h);return s}
+function D(x,y,w,h,t){const r=h/2,s=new THREE.Shape();
+ s.moveTo(x,y);s.lineTo(x+w-r,y);s.absarc(x+w-r,y+r,r,-Math.PI/2,Math.PI/2,false);s.lineTo(x,y+h);s.lineTo(x,y);
+ const p=new THREE.Path(),ri=r-t;
+ p.moveTo(x+t,y+t);p.lineTo(x+w-r,y+t);p.absarc(x+w-r,y+r,ri,-Math.PI/2,Math.PI/2,false);p.lineTo(x+t,y+h-t);p.lineTo(x+t,y+t);
+ s.holes.push(p);return s}
+const mesh=(sh)=>new THREE.Mesh(new THREE.ExtrudeGeometry(sh,ex),mat);
+const logo=new THREE.Group();
+const P=new THREE.Group();P.add(mesh(box(0,0,T,H)),mesh(D(0,1.4,1.9,1.6,.55)));P.position.x=-5.2;
+const B=new THREE.Group();B.add(mesh(box(0,0,T,H)),mesh(D(0,1.5,1.9,1.5,.5)),mesh(D(0,0,2.05,1.5,.5)));B.position.x=-2.0;
+const X=new THREE.Group();
+const a=mesh(box(-.3,-1.8,T,3.6));a.rotation.z=.5;const b=mesh(box(-.3,-1.8,T,3.6));b.rotation.z=-.5;
+X.add(a,b);X.position.set(2.7,1.5,0);
+logo.add(P,B,X);
+const bb=new THREE.Box3().setFromObject(logo),c=bb.getCenter(new THREE.Vector3());
+logo.position.sub(c);
+const pivot=new THREE.Group();pivot.add(logo);S.add(pivot);
+let mx=0,my=0;
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;
+ cam.position.z=w/h<1.2?24:16;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+(function loop(t){requestAnimationFrame(loop);const s=t/1000;
+ pivot.position.y=Math.sin(s*1.4)*.45;
+ pivot.rotation.y+=((mx*1.2+Math.sin(s*.6)*.35)-pivot.rotation.y)*.05;
+ pivot.rotation.x+=((my*.6)-pivot.rotation.x)*.05;
+ R.render(S,cam)})(0);
+}catch(e){document.getElementById('c').style.display='none';document.getElementById('fb').style.display='flex'}
+</script>
+</body>
+</html>
